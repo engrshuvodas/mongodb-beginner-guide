@@ -457,6 +457,7 @@ exit
 | `db.createCollection("shop")` | Create a collection |
 | `db.shop.insertOne({...})` | Insert one document |
 | `db.shop.find()` | Find documents |
+| `db.shop.find({ product: { $regex: "top" } })` | Find products whose names contain `top` |
 | `db.shop.updateOne(...)` | Update one document |
 | `db.shop.deleteOne(...)` | Delete one document |
 | `exit` | Exit the shell |
@@ -555,3 +556,49 @@ db.Doom.find({ _id: { $type: "objectId" } })
 | `"objectId"` | `ObjectId("...")` |
 
 **Difference:** `$exists` checks whether a field is present. `$type` checks the data type stored in that field.
+
+---
+
+## 20. Search Text with Regular Expressions (`$regex`)
+
+A **regular expression** (regex) is a pattern for matching text. Use MongoDB's `$regex` operator when you remember only part of a name or want to find values that start or end with certain letters.
+
+The examples use the `shop` document from section 9, where `product` is `"Laptop"` and `city` is `"Vadodara"`.
+
+### Example 1: Find a product by part of its name
+
+```javascript
+// Look for the exact product name "top".
+db.shop.find({ product: "top" })
+
+// Look for "top" anywhere in the product name.
+db.shop.find({ product: { $regex: "top" } })
+```
+
+The first query skips `"Laptop"` because it checks the whole value. The second finds it because the last three letters are `top`.
+
+### Example 2: Ignore uppercase and lowercase differences
+
+```javascript
+db.shop.find({
+  product: { $regex: "lap", $options: "i" }
+})
+```
+
+Regex searches are case-sensitive by default. The `i` option lets lowercase `lap` match the capitalized `Lap` in `"Laptop"`.
+
+### Example 3: Match the beginning or end of a city name
+
+```javascript
+// Find cities that start with "Vad".
+db.shop.find({ city: { $regex: "^Vad" } })
+
+// Find cities that end with "ara".
+db.shop.find({ city: { $regex: "ara$" } })
+```
+
+Both queries match `"Vadodara"`. Place `^` before the text to match the beginning and `$` after it to match the end.
+
+**Try it:** Change `"ara$"` to `"^ara"` and run the query again. Does it still find `"Vadodara"`? The city ends with `ara` and starts with `Vad`, so this time the sample document won't match.
+
+See the [MongoDB `$regex` reference](https://www.mongodb.com/docs/manual/reference/operator/query/regex/) for more patterns and options.
